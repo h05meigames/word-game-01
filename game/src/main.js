@@ -83,7 +83,7 @@ document.getElementById('btn-title').addEventListener('click', () => {
 
 // Screenshot staging: a fixed state per ?shot=, so the pictures the judge
 // sees are the game itself, mid-play, every time.
-if (shot === 'play' || shot === 'end') {
+if (shot === 'play' || shot === 'end' || shot === 'bonus') {
   state = stageShot(shot, typeof seed === 'number' ? seed : 1);
   render();
 } else {

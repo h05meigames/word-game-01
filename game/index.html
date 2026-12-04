@@ -25,10 +25,13 @@
         <li>Build the word: click the letter tiles, or just type.</li>
         <li>Press <strong>Enter</strong> or <strong>CHECK</strong> to submit.</li>
         <li>Correct? +100 pts, plus a time bonus and a streak bonus — and the
-          chain rolls on from the word's last letter.</li>
-        <li>Wrong, or out of time (45s a word)? One life gone. Lose all three
-          and the league is over.</li>
-        <li>Stuck? <strong>H</strong> reveals a letter for 25 pts.</li>
+          chain rolls on from the word's last letter. Solve <strong>5 in a
+          row</strong> and the next word is a ⭐ <strong>BONUS WORD</strong>
+          worth <strong>double points</strong>.</li>
+        <li>Wrong, or out of time (45s a word)? One life gone, and the word
+          is revealed. Lose all three lives and the league is over.</li>
+        <li>Stuck? <strong>H</strong> reveals a letter for 25 pts — once you
+          have 25 pts banked.</li>
       </ol>
       <p class="controls"><strong>Controls:</strong> type letters · Backspace
         removes · Enter checks · H hint · M mute · mouse works for everything.</p>
@@ -49,6 +52,7 @@
 
     <div id="play-card" class="card">
       <p id="chain-line" class="chain">No chain yet — any word can open the game.</p>
+      <p id="bonus-line" class="bonus-line"></p>
       <p id="definition" class="definition">“…”</p>
 
       <div class="timer"><div id="timer-fill" class="timer-fill"></div>
@@ -77,6 +81,7 @@
       <div><span class="num" id="end-solved">0 / 10 words</span><span class="lbl">SOLVED</span></div>
       <div><span class="num" id="end-streak">Best streak x0</span><span class="lbl">STREAK</span></div>
     </div>
+    <p id="end-bonus" class="fine"></p>
     <ul id="end-words" class="end-words"></ul>
     <button id="btn-again" class="big-btn" type="button">↻ &nbsp;PLAY AGAIN</button>
     <button id="btn-title" class="btn" type="button">Back to title</button>

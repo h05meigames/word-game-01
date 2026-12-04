@@ -5,7 +5,7 @@
 // sections toggled with .hidden, so the game stays readable even with
 // JavaScript paused mid-frame.
 
-import { ROUNDS, TIME_PER_WORD, assembled, chainLine } from './engine.js';
+import { HINT_COST, ROUNDS, TIME_PER_WORD, assembled, chainLine } from './engine.js';
 
 function el(id) {
   return document.getElementById(id);
@@ -40,6 +40,7 @@ export function renderPlay(state) {
   el('hud-lives').textContent = hearts(state.lives);
   el('hud-streak').textContent = state.streak > 1 ? `🔥 x${state.streak}` : '—';
   el('chain-line').textContent = chainLine(state);
+  el('bonus-line').textContent = state.bonusRound ? '⭐ BONUS WORD — double points! ⭐' : '';
   el('definition').textContent = state.current ? `“${state.current.definition}”` : '';
   el('timer-text').textContent = fmtTime(state.timeLeft);
   const bar = el('timer-fill');
@@ -75,7 +76,8 @@ export function renderPlay(state) {
   const msg = el('message');
   msg.textContent = state.message;
   msg.className = 'message' + (state.messageKind ? ` ${state.messageKind}` : '');
-  el('btn-hint').disabled = state.score < 25 && !state.slots.some((s) => s.bankIndex === null);
+  // A hint costs HINT_COST points and needs an empty slot to fill.
+  el('btn-hint').disabled = state.score < HINT_COST || !state.slots.some((s) => s.bankIndex === null);
   el('btn-check').disabled = assembled(state).length < state.current.word.length;
 }
 
@@ -90,6 +92,7 @@ export function renderEnd(state) {
   el('end-score').textContent = String(state.score);
   el('end-solved').textContent = `${state.solved} / ${ROUNDS} words`;
   el('end-streak').textContent = `Best streak x${state.bestStreak}`;
+  el('end-bonus').textContent = state.bonusSolved > 0 ? `⭐ Bonus words solved: ${state.bonusSolved}` : '';
   const list = el('end-words');
   list.innerHTML = '';
   for (const word of state.solvedWords) {

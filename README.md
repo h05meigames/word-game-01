@@ -12,6 +12,8 @@ A small, complete word game built for the [make.fun bounty "Build a Word Game Pe
 
 Most word games hand you a fresh word every round. Here the words are chained: solve `LEMON` and the next word must start with `N` — so the game deals you `NOODLE`, and after that something starting with `E`. The chain is the strategy: a long word is worth more than a short one, because its last letter decides what comes next. Every definition is original and deliberately absurd ("A yellow boomerang you can peel and eat" — BANANA), and the chain banner always tells you exactly which letter the next word starts with.
 
+And a streak is worth protecting: solve **5 words in a row** and the next word is a ⭐ **BONUS WORD** that pays **double points** — the gold banner tells you when one is live, and the end screen counts how many you banked. There is at most one bonus word per game, so the streak that earns it has to be real.
+
 ## How to play
 
 Open `game/index.html` in a desktop browser, or serve the folder locally:
@@ -28,13 +30,14 @@ Click **START THE LEAGUE** and read the definition.
 | Type letters / click tiles | Build the word in the slots |
 | `Enter` or CHECK | Submit the word |
 | `Backspace` / click a filled slot | Take a letter back |
-| `H` | Hint — reveals one letter for 25 pts |
+| `H` | Hint — reveals one letter for 25 pts, once you have 25 pts banked |
 | `M` | Mute |
 | Mouse | Everything above works by clicking too |
 
 ## Scoring
 
 - Correct word: **+100 pts**, plus **2 pts per second** left on the 45-second clock, plus **25 pts per word** in your current streak.
+- **Bonus word:** solve 5 in a row and the next word pays **double** — same formula, ×2. At most one bonus word per game.
 - Wrong guess or timeout: one life gone, streak reset, and the word is revealed before the chain moves on.
 - Solve all 10 words to win; lose all 3 lives and the league is over.
 

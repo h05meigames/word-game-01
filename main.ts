@@ -56,7 +56,8 @@ function main() {
   if (!stages.ok) fail(`headless stage check failed: ${stages.problems.join('; ')}`);
   console.log(
     `main.ts: stages ok — win at score ${stages.win.score} (solved ${stages.win.solved}/10, best streak x${stages.win.bestStreak}), ` +
-      `loss at ${stages.loss.lives} lives (${stages.loss.status})`,
+      `loss at ${stages.loss.lives} lives (${stages.loss.status}), ` +
+      `bonus word paid ${stages.bonus.gain} pts (solved ${stages.bonus.solved})`,
   );
 
   // 3. Build the dossier from this tree and write it out.

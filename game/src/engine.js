@@ -6,9 +6,11 @@
 // life; lose all three and the game is over. Solve all ten and you win.
 //
 // Scoring: a correct word pays 100 points, plus 2 per second left on the
-// clock, plus 25 per word in your current streak. A hint reveals one letter
-// and costs 25 points. Every number lives here so the headless playthrough
-// in shots.js can prove a win and a loss without a browser.
+// clock, plus 25 per word in your current streak. Solve five in a row and
+// the next word is a BONUS word that pays double. A hint reveals one letter
+// and costs 25 points — and only when the player has 25 to spend. Every
+// number lives here so the headless playthrough in shots.js can prove a win
+// and a loss without a browser.
 
 import { WORDS, byFirstLetter } from './words.js';
 import { mulberry32, pickInt, shuffled } from './random.js';
@@ -20,6 +22,8 @@ export const HINT_COST = 25;
 export const BASE_POINTS = 100;
 export const TIME_BONUS_PER_SECOND = 2;
 export const STREAK_BONUS = 25;
+export const BONUS_STREAK = 5; // solve this many in a row and the next word is a BONUS word
+export const BONUS_MULTIPLIER = 2; // a bonus word pays double points
 
 /**
  * Build the chain of words for one game: the first word is random, every
@@ -79,6 +83,9 @@ export function createGame(seed) {
     lastGain: 0,
     lastAnswer: '',
     chainBrokenNow: false,
+    bonusRound: false, // this word pays double (earned by a 5-word streak)
+    bonusUsed: false, // at most one bonus word per game
+    bonusSolved: 0,
     seed,
   };
   return state;
@@ -99,6 +106,9 @@ export function startGame(state, rng) {
   state.roundIndex = 0;
   state.current = state.chain[0];
   state.chainBrokenNow = false;
+  state.bonusRound = false;
+  state.bonusUsed = false;
+  state.bonusSolved = 0;
   state.lives = LIVES;
   state.score = 0;
   state.streak = 0;
@@ -175,9 +185,14 @@ export function backspace(state) {
   return false;
 }
 
-/** Reveal one letter for HINT_COST points. */
+/** Reveal one letter for HINT_COST points. Refuses when the player cannot pay. */
 export function useHint(state) {
   if (state.screen !== 'play' || state.status !== 'playing') return null;
+  if (state.score < HINT_COST) {
+    state.message = `Need ${HINT_COST} pts for a hint — solve a word first.`;
+    state.messageKind = 'info';
+    return null;
+  }
   const answer = state.current.word;
   for (let i = 0; i < state.slots.length; i++) {
     const slot = state.slots[i];
@@ -206,6 +221,9 @@ function advance(state, rng) {
   }
   state.current = state.chain[state.roundIndex];
   state.chainBrokenNow = state.brokenLinks.has(state.roundIndex);
+  // A 5-word streak earns one BONUS word: the next word pays double.
+  state.bonusRound = !state.bonusUsed && state.streak >= BONUS_STREAK;
+  if (state.bonusRound) state.bonusUsed = true;
   state.lastAnswer = '';
   dealWord(state, rng);
 }
@@ -232,13 +250,16 @@ export function submitGuess(state, rng) {
     return 'incomplete';
   }
   if (guess === state.current.word) {
-    const gain = BASE_POINTS + Math.ceil(state.timeLeft) * TIME_BONUS_PER_SECOND + state.streak * STREAK_BONUS;
+    const isBonus = state.bonusRound;
+    const baseGain = BASE_POINTS + Math.ceil(state.timeLeft) * TIME_BONUS_PER_SECOND + state.streak * STREAK_BONUS;
+    const gain = isBonus ? baseGain * BONUS_MULTIPLIER : baseGain;
     state.score += gain;
     state.lastGain = gain;
     state.streak += 1;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     state.solved += 1;
     state.solvedWords.push(state.current.word);
+    if (isBonus) state.bonusSolved += 1;
     const nextLetter = state.current.word[state.current.word.length - 1];
     state.lastAnswer = state.current.word;
     if (state.solved >= ROUNDS) {
@@ -247,13 +268,15 @@ export function submitGuess(state, rng) {
       state.message = '';
       return 'correct';
     }
-    state.message = `+${gain} pts! ${state.current.word} ends in ${nextLetter} — so the next word starts with ${nextLetter}.`;
+    state.message = isBonus
+      ? `⭐ BONUS WORD! Double points: +${gain} pts! ${state.current.word} ends in ${nextLetter} — so the next word starts with ${nextLetter}.`
+      : `+${gain} pts! ${state.current.word} ends in ${nextLetter} — so the next word starts with ${nextLetter}.`;
     state.messageKind = 'good';
     advance(state, rng);
     return 'correct';
   }
   state.lastGain = 0;
-  state.message = `"${guess}" is not it — the definition still stands. One life gone.`;
+  state.message = `"${guess}" is not it — the word was ${state.current.word}. One life gone.`;
   state.messageKind = 'bad';
   state.lastAnswer = state.current.word;
   state.missedWords.push(state.current.word);
