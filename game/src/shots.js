@@ -13,6 +13,7 @@ import {
   ROUNDS,
   createGame,
   fillAnswer,
+  skipWord,
   startGame,
   submitGuess,
   tick,
@@ -69,6 +70,8 @@ export function stageShot(shot, seed) {
  * bonus: five straight solves make the next word a double-points bonus word.
  * reveal: a wrong guess tells the player the word that was missed.
  * hint cost: a hint is refused while the player has fewer than 25 points.
+ * skip: skipping costs no life, resets the streak, records the word missed.
+ * last-word fail: failing the tenth word ends the game as a loss, not a win.
  * chain: every link of a seeded chain really starts with the previous word's
  * last letter, unless the engine flagged that link broken.
  */
@@ -161,6 +164,41 @@ export function checkStages() {
   if (useHint(hintGame) !== null) problems.push('hint path: hint granted at score 0 instead of refused');
   if (hintGame.score !== 0) problems.push(`hint path: score changed to ${hintGame.score} after a refused hint`);
   if (hintGame.slots.some((s) => s.revealed)) problems.push('hint path: a letter was revealed by a refused hint');
+
+  // --- skip path: no life lost, streak resets, word recorded missed ---
+  const skipRng = mulberry32(7);
+  const skipGame = createGame(7);
+  startGame(skipGame, skipRng);
+  // Build a streak of 2 first, so the reset is observable.
+  for (let i = 0; i < 2; i++) {
+    fillAnswer(skipGame);
+    submitGuess(skipGame, skipRng);
+  }
+  if (skipGame.streak !== 2) problems.push(`skip path: streak ${skipGame.streak} after two solves, expected 2`);
+  const skippedWord = skipGame.current.word;
+  const skipOutcome = skipWord(skipGame, skipRng);
+  if (skipOutcome !== 'skipped') problems.push(`skip path: skipWord returned ${skipOutcome}, not skipped`);
+  if (skipGame.lives !== 3) problems.push(`skip path: lives ${skipGame.lives} after a skip, expected 3`);
+  if (skipGame.streak !== 0) problems.push(`skip path: streak ${skipGame.streak} after a skip, expected 0`);
+  if (skipGame.missedWords[0] !== skippedWord) problems.push('skip path: skipped word not recorded as missed');
+  if (skipGame.roundIndex !== 3) problems.push(`skip path: roundIndex ${skipGame.roundIndex}, expected 3`);
+  if (skipGame.current.word === skippedWord) problems.push('skip path: word did not advance after skip');
+  if (!skipGame.message.includes(skippedWord)) problems.push('skip path: skip message does not name the skipped word');
+
+  // --- last-word fail: failing word 10 ends the game as a loss, not a win ---
+  const lastRng = mulberry32(8);
+  const lastGame = createGame(8);
+  startGame(lastGame, lastRng);
+  for (let i = 0; i < ROUNDS - 1; i++) {
+    fillAnswer(lastGame);
+    submitGuess(lastGame, lastRng);
+  }
+  if (lastGame.solved !== ROUNDS - 1) problems.push(`last-word path: solved ${lastGame.solved}, expected ${ROUNDS - 1}`);
+  const lastOutcome = skipWord(lastGame, lastRng);
+  if (lastOutcome !== 'skipped-lost') problems.push(`last-word path: skipWord returned ${lastOutcome}, not skipped-lost`);
+  if (lastGame.status !== 'lost') problems.push(`last-word path: status is ${lastGame.status}, not lost`);
+  if (lastGame.screen !== 'end') problems.push(`last-word path: screen is ${lastGame.screen}, not end`);
+  if (lastGame.solved !== ROUNDS - 1) problems.push(`last-word path: solved changed to ${lastGame.solved} after the last-word skip`);
 
   // --- chain integrity over many seeds ---
   for (let seed = 1; seed <= 20; seed++) {

@@ -31,6 +31,7 @@ Click **START THE LEAGUE** and read the definition.
 | `Enter` or CHECK | Submit the word |
 | `Backspace` / click a filled slot | Take a letter back |
 | `H` | Hint — reveals one letter for 25 pts, once you have 25 pts banked |
+| `⏭ SKIP` button | Skip the word — no life lost, but the streak resets and the word counts as missed |
 | `M` | Mute |
 | Mouse | Everything above works by clicking too |
 
@@ -38,6 +39,7 @@ Click **START THE LEAGUE** and read the definition.
 
 - Correct word: **+100 pts**, plus **2 pts per second** left on the 45-second clock, plus **25 pts per word** in your current streak.
 - **Bonus word:** solve 5 in a row and the next word pays **double** — same formula, ×2. At most one bonus word per game.
+- **Skip:** stuck on a word? Skipping costs no life, but the streak resets, the word counts as missed, and a bonus word is forfeited if you skip it. Failing the tenth word — by a wrong guess, a timeout, or a skip — ends the game as a loss, not a win.
 - Wrong guess or timeout: one life gone, streak reset, and the word is revealed before the chain moves on.
 - Solve all 10 words to win; lose all 3 lives and the league is over.
 

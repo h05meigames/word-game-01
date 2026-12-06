@@ -10,6 +10,7 @@ import {
   backspace,
   clickBank,
   clickSlot,
+  skipWord,
   submitGuess,
   typeLetter,
   useHint,
@@ -44,6 +45,14 @@ export function wireInput(hooks) {
     }
     sound.click();
     hooks.render();
+  });
+  document.getElementById('btn-skip').addEventListener('click', () => {
+    const outcome = skipWord(getState(), rng);
+    if (outcome !== 'idle') {
+      sound.click();
+      if (outcome === 'skipped-lost') sound.lose();
+      hooks.render();
+    }
   });
 
   // Clicks on slots and bank tiles (event delegation: render rebuilds them).

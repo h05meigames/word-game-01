@@ -214,9 +214,13 @@ export function useHint(state) {
 function advance(state, rng) {
   state.roundIndex += 1;
   if (state.roundIndex >= ROUNDS) {
-    state.status = 'won';
+    // Out of words: the league is won only when all ten were solved.
+    // Failing the last word (timeout, wrong guess, skip) ends the game
+    // as a loss, not a win — v3 defect fix.
+    state.status = state.solved >= ROUNDS ? 'won' : 'lost';
     state.screen = 'end';
-    state.message = '';
+    // Leave the message the caller set (wrong guess / timeout / skip):
+    // it already names what happened to the last word.
     return;
   }
   state.current = state.chain[state.roundIndex];
@@ -303,8 +307,25 @@ export function tick(state, seconds, rng) {
   return 'timeout';
 }
 
-/** Fill every slot with the answer (used by the screenshot stager). */
-export function fillAnswer(state) {
+/**
+ * Skip the current word. Costs no life, but the streak resets, the word
+ * counts as missed, and a bonus word is forfeited if this was it.
+ * Returns 'skipped' | 'skipped-lost' (skipped the last word unsolved) | 'idle'.
+ */
+export function skipWord(state, rng) {
+  if (state.screen !== 'play' || state.status !== 'playing') return 'idle';
+  const word = state.current.word;
+  state.lastAnswer = word;
+  state.missedWords.push(word);
+  state.streak = 0;
+  state.lastGain = 0;
+  state.message = `Skipped — the word was ${word}. No life lost, but the streak resets.`;
+  state.messageKind = 'info';
+  advance(state, rng);
+  return state.status === 'lost' ? 'skipped-lost' : 'skipped';
+}
+
+/** Fill every slot with the answer (used by the screenshot stager). */export function fillAnswer(state) {
   const answer = state.current.word;
   for (let i = 0; i < answer.length; i++) {
     if (state.slots[i].bankIndex === null) {
